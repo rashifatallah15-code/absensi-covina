@@ -631,6 +631,12 @@
         <div class="card-head">
           <h2>Rekap Kehadiran per Pemain</h2>
           <div class="recap-controls">
+            <select id="recapGroup" aria-label="Kelompok rekap" autocomplete="off">
+              <option value="ALL">Semua Kelompok</option>
+              <option value="6-12">6-12</option>
+              <option value="13-15">13-15</option>
+              <option value="Private">Private</option>
+            </select>
             <select id="recapYear" aria-label="Tahun rekap"></select>
             <select id="recapMonth" aria-label="Bulan rekap">
               <option value="ALL">Semua Bulan</option>
@@ -791,6 +797,7 @@
     const addPlayerBtn = document.getElementById("addPlayerBtn");
     const exportCsvBtn = document.getElementById("exportCsvBtn");
     const recapCard = document.getElementById("recapCard");
+    const recapGroup = document.getElementById("recapGroup");
     const recapYear = document.getElementById("recapYear");
     const recapMonth = document.getElementById("recapMonth");
     const recapSubtitle = document.getElementById("recapSubtitle");
@@ -1134,6 +1141,20 @@
       return players.filter(p => p.group_name === filter);
     }
 
+    function getRecapPlayers() {
+      const filter = recapGroup.value;
+      if (filter === "ALL") return players;
+      return players.filter(p => p.group_name === filter);
+    }
+
+    function getRecapGroupMeta() {
+      const val = recapGroup.value;
+      if (val === "ALL") {
+        return { label: "Semua Kelompok", tag: "semua" };
+      }
+      return { label: val, tag: val.toLowerCase() };
+    }
+
     function updateRecapYearOptions(preferredYear) {
       const prev = preferredYear || recapYear.value || getToday().slice(0, 4);
       const currentYear = Number(getToday().slice(0, 4));
@@ -1209,7 +1230,7 @@
 
     function getRecapRows() {
       const state = getSelectedRecapState();
-      return getVisiblePlayers()
+      return getRecapPlayers()
         .map(p => ({ player: p, ...getPlayerRecap(p.id, state.prefix) }))
         .sort((a, b) => {
           if (b.Hadir !== a.Hadir) return b.Hadir - a.Hadir;
@@ -1219,7 +1240,7 @@
 
     function getMatrixRows() {
       const year = getMatrixYear();
-      return getVisiblePlayers()
+      return getRecapPlayers()
         .map(p => {
           const months = [];
           let total = 0;
@@ -1553,7 +1574,8 @@
 
     function renderRecap() {
       const state = getSelectedRecapState();
-      recapSubtitle.textContent = "Menampilkan periode: " + state.label + " (mengikuti Filter Kelompok di atas). Urutan otomatis dari hadir terbanyak.";
+      const groupMeta = getRecapGroupMeta();
+      recapSubtitle.textContent = "Menampilkan periode: " + state.label + " | Kelompok: " + groupMeta.label + ". Urutan otomatis dari hadir terbanyak.";
 
       const rows = getRecapRows();
       recapBody.innerHTML = "";
@@ -1621,11 +1643,12 @@
 
     function renderMatrix() {
       const year = getMatrixYear();
+      const groupMeta = getRecapGroupMeta();
       const activeMonthIdx = (recapYear.value !== "ALL" && recapMonth.value !== "ALL")
         ? Number(recapMonth.value) - 1
         : -1;
 
-      matrixSubtitle.textContent = "Jumlah hadir tiap bulan sepanjang Tahun " + year + " (mengikuti Filter Kelompok di atas).";
+      matrixSubtitle.textContent = "Jumlah hadir tiap bulan sepanjang Tahun " + year + " | Kelompok: " + groupMeta.label + " (mengikuti filter Rekap Kehadiran per Pemain).";
 
       matrixHeadRow.innerHTML = "";
       const thName = document.createElement("th");
@@ -1925,6 +1948,7 @@
       }
 
       const state = getSelectedRecapState();
+      const groupMeta = getRecapGroupMeta();
       const rows = ["Nama Pemain,Kelompok,Periode,Hadir,Izin,Sakit,Alpha,Total Sesi,Persentase Hadir"];
 
       recapRows.forEach(item => {
@@ -1941,7 +1965,7 @@
         ].join(","));
       });
 
-      downloadCSV("rekap-kehadiran-" + state.tag + ".csv", rows);
+      downloadCSV("rekap-kehadiran-" + groupMeta.tag + "-" + state.tag + ".csv", rows);
     }
 
     function exportMatrixCSV() {
@@ -1952,6 +1976,7 @@
       }
 
       const year = getMatrixYear();
+      const groupMeta = getRecapGroupMeta();
       const header = ["Nama Pemain", "Kelompok"].concat(MONTH_SHORT).concat(["Total Hadir"]);
       const lines = [header.join(",")];
       const monthSums = Array(12).fill(0);
@@ -1976,7 +2001,7 @@
       ].concat(monthSums.map(v => csvEscape(v))).concat([csvEscape(grandTotal)]);
       lines.push(totalCols.join(","));
 
-      downloadCSV("rekap-bulanan-" + year + ".csv", lines);
+      downloadCSV("rekap-bulanan-" + groupMeta.tag + "-" + year + ".csv", lines);
     }
 
     function renderAll() {
@@ -2060,6 +2085,10 @@
     refreshDataBtn.addEventListener("click", fetchAdminData);
     sessionDate.addEventListener("change", renderAll);
     groupFilter.addEventListener("change", renderAll);
+    recapGroup.addEventListener("change", () => {
+      renderRecap();
+      renderMatrix();
+    });
     recapYear.addEventListener("change", () => {
       recapMonth.disabled = recapYear.value === "ALL";
       if (recapYear.value === "ALL") {
