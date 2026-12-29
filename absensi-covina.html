@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Absensi Covina Sports Academy</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    body {
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 20px 14px;
+      line-height: 1.5;
+    }
+    .hidden {
+      display: none !important;
+    }
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 20px 24px;
+      border-radius: 12px;
+      border-left: 6px solid #ea580c;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .header h1 {
+      font-size: 1.35rem;
+      margin-bottom: 4px;
+    }
+    .header p {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .notice {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .notice-ok {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+    .notice-err {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+    .notice-close {
+      background: transparent;
+      border: none;
+      font-size: 1rem;
+      font-weight: 700;
+      color: inherit;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      color: #1e293b;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .card-head h2 {
+      margin-bottom: 0;
+    }
+    .recap-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      min-width: 150px;
+    }
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .login-box {
+      max-width: 440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #475569;
+    }
+    input, select, button {
+      font-size: 0.9rem;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+    }
+    select:disabled {
+      background: #e2e8f0;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #ea580c;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: #ea580c;
+      color: #ffffff;
+      border-color: #ea580c;
+    }
+    .btn-primary:hover {
+      background: #c2410c;
+    }
+    .btn-secondary {
+      background: #1e293b;
+      color: #ffffff;
+      border-color: #1e293b;
+    }
+    .btn-secondary:hover {
+      background: #334155;
+    }
+    .btn-outline {
+      background: transparent;
+      color: #ffffff;
+      border-color: #475569;
+    }
+    .btn-outline:hover {
+      background: #1e293b;
+    }
+    .btn-light {
+      background: #f1f5f9;
+      color: #334155;
+      border-color: #cbd5e1;
+    }
+    .btn-light:hover {
+      background: #e2e8f0;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .stat-box .num {
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+    .stat-box .lbl {
+      font-size: 0.78rem;
+      color: #64748b;
+    }
+    .num-hadir { color: #16a34a; font-weight: 700; }
+    .num-izin { color: #2563eb; font-weight: 700; }
+    .num-sakit { color: #d97706; font-weight: 700; }
+    .num-alpha { color: #dc2626; font-weight: 700; }
+    .num-zero { color: #cbd5e1; font-weight: 400; }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+    }
+    .parent-table {
+      min-width: 420px;
+    }
+    .matrix-table {
+      min-width: 820px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.88rem;
+      vertical-align: middle;
+    }
+    .matrix-table th, .matrix-table td {
+      padding: 8px 6px;
+      font-size: 0.82rem;
+    }
+    th {
+      color: #475569;
+      font-weight: 600;
+      background: #f8fafc;
+    }
+    tfoot td {
+      background: #f8fafc;
+      font-weight: 700;
+      border-top: 2px solid #cbd5e1;
+      border-bottom: none;
+    }
+    .col-active {
+      background: #fff7ed !important;
+      color: #9a3412;
+    }
+    .player-name {
+      font-weight: 600;
+    }
+    .player-sub {
+      font-size: 0.76rem;
+      font-weight: 400;
+      color: #64748b;
+      margin-top: 2px;
+    }
+    .code-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .code-pill {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.72rem;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+    .btn-mini {
+      padding: 2px 8px;
+      font-size: 0.72rem;
+      border-radius: 6px;
+    }
+    .status-group {
+      display: flex;
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+    .status-btn {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .status-btn.active-Hadir {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    .status-btn.active-Izin {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .status-btn.active-Sakit {
+      background: #d97706;
+      color: #ffffff;
+      border-color: #d97706;
+    }
+    .status-btn.active-Alpha {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #dc2626;
+    }
+    .badge-status {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+    .badge-status-Hadir { background: #16a34a; }
+    .badge-status-Izin { background: #2563eb; }
+    .badge-status-Sakit { background: #d97706; }
+    .badge-status-Alpha { background: #dc2626; }
+    .note-input {
+      width: 100%;
+      min-width: 140px;
+      padding: 6px 8px;
+      font-size: 0.83rem;
+    }
+    .btn-delete {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #fecaca;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+    }
+    .btn-delete:hover {
+      background: #fecaca;
+    }
+    .btn-link {
+      background: #e0f2fe;
+      color: #0369a1;
+      border-color: #bae6fd;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+    }
+    .btn-link:hover {
+      background: #bae6fd;
+    }
+    .badge-group {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #ffedd5;
+      color: #9a3412;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .group-select {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #ffedd5;
+      color: #9a3412;
+      border: 1px solid #fdba74;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .group-select:focus {
+      outline: none;
+      border-color: #ea580c;
+    }
+    .empty {
+      text-align: center;
+      color: #64748b;
+      padding: 20px;
+    }
+    .text-center {
+      text-align: center;
+    }
+    .helper-text {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-bottom: 10px;
+    }
+    .parent-player-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .parent-player-head h2 {
+      margin-bottom: 0;
+      font-size: 1.25rem;
+    }
+    .sub-heading {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 18px 0 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Absensi Covina Sports Academy</h1>
+        <p id="headerSubtitle">Portal Rekap Kehadiran Siswa</p>
+      </div>
+      <div class="header-actions">
+        <button id="btnOpenParent" class="btn-outline hidden" type="button">Mode Orang Tua</button>
+        <button id="btnOpenAdmin" class="btn-primary hidden" type="button">Panel Admin</button>
+        <button id="btnOpenLogin" class="btn-primary" type="button">Login Admin</button>
+        <button id="btnLogout" class="btn-outline hidden" type="button">Keluar</button>
+      </div>
+    </div>
+
+    <div id="noticeBanner" class="notice hidden" role="status">
+      <span id="noticeText"></span>
+      <button id="noticeClose" class="notice-close" type="button" aria-label="Tutup">&times;</button>
+    </div>
+
+    <div id="parentView" class="stack">
+      <div class="card">
+        <h2>Cek Kehadiran Anak</h2>
+        <p class="helper-text">Masukkan kode akses unik yang diberikan pelatih untuk melihat rekap kehadiran per anak.</p>
+        <div class="row">
+          <div class="field">
+            <label for="parentCodeInput">Kode Akses Siswa</label>
+            <input type="text" id="parentCodeInput" placeholder="Contoh: A1B2C3D4E5F6" autocomplete="off">
+          </div>
+          <button id="parentLookupBtn" class="btn-primary" type="button">Lihat Rekap</button>
+          <button id="parentClearBtn" class="btn-light" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div id="parentResultCard" class="card hidden">
+        <div class="parent-player-head">
+          <h2 id="parentPlayerName">-</h2>
+          <span id="parentPlayerGroup" class="badge-group">-</span>
+        </div>
+        <p class="helper-text">Ringkasan kehadiran seluruh sesi tercatat (mode hanya lihat).</p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="num num-hadir" id="pStatHadir">0</div>
+            <div class="lbl">Hadir</div>
+          </div>
+          <div class="stat-box">
+            <div class="num num-izin" id="pStatIzin">0</div>
+            <div class="lbl">Izin</div>
+          </div>
+          <div class="stat-box">
+            <div class="num num-sakit" id="pStatSakit">0</div>
+            <div class="lbl">Sakit</div>
+          </div>
+          <div class="stat-box">
+            <div class="num num-alpha" id="pStatAlpha">0</div>
+            <div class="lbl">Alpha</div>
+          </div>
+          <div class="stat-box">
+            <div class="num" id="pStatTotal">0</div>
+            <div class="lbl">Total Sesi</div>
+          </div>
+          <div class="stat-box">
+            <div class="num" id="pStatPercent">0%</div>
+            <div class="lbl">% Hadir</div>
+          </div>
+        </div>
+
+        <div class="sub-heading">Rekap per Bulan</div>
+        <div class="table-wrap">
+          <table class="parent-table">
+            <thead>
+              <tr>
+                <th>Bulan</th>
+                <th class="text-center">Hadir</th>
+                <th class="text-center">Izin</th>
+                <th class="text-center">Sakit</th>
+                <th class="text-center">Alpha</th>
+                <th class="text-center">Total</th>
+              </tr>
+            </thead>
+            <tbody id="parentMonthlyBody"></tbody>
+          </table>
+        </div>
+
+        <div class="sub-heading">Riwayat Sesi Latihan</div>
+        <div class="table-wrap">
+          <table class="parent-table">
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Status</th>
+                <th>Catatan</th>
+              </tr>
+            </thead>
+            <tbody id="parentRecordsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="loginView" class="hidden">
+      <div class="card login-box">
+        <h2>Login Admin / Pelatih</h2>
+        <p class="helper-text">Hanya akun yang terdaftar sebagai admin yang dapat menambah pemain dan mengubah absensi.</p>
+        <div class="stack">
+          <div class="field">
+            <label for="loginEmail">Email Admin</label>
+            <input type="email" id="loginEmail" placeholder="admin@covina.com" autocomplete="username">
+          </div>
+          <div class="field">
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" placeholder="Masukkan password" autocomplete="current-password">
+          </div>
+          <div class="row">
+            <button id="loginSubmitBtn" class="btn-primary" type="button">Masuk</button>
+            <button id="loginBackBtn" class="btn-light" type="button">Kembali</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="adminView" class="stack hidden">
+      <div class="card">
+        <div class="card-head">
+          <h2>Sesi Latihan & Ringkasan</h2>
+          <button id="refreshDataBtn" class="btn-light" type="button">Muat Ulang Data</button>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="sessionDate">Tanggal Latihan</label>
+            <input type="date" id="sessionDate">
+          </div>
+          <div class="field">
+            <label for="groupFilter">Filter Kelompok</label>
+            <select id="groupFilter" autocomplete="off">
+              <option value="ALL">Semua Kelompok</option>
+              <option value="6-12">6-12</option>
+              <option value="13-15">13-15</option>
+              <option value="Private">Private</option>
+            </select>
+          </div>
+          <button id="exportCsvBtn" class="btn-secondary" type="button">Export CSV</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="num" id="statTotal">0</div>
+            <div class="lbl">Total Pemain</div>
+          </div>
+          <div class="stat-box">
+            <div class="num num-hadir" id="statHadir">0</div>
+            <div class="lbl">Hadir</div>
+          </div>
+          <div class="stat-box">
+            <div class="num num-izin" id="statIzin">0</div>
+            <div class="lbl">Izin</div>
+          </div>
+          <div class="stat-box">
+            <div class="num num-sakit" id="statSakit">0</div>
+            <div class="lbl">Sakit</div>
+          </div>
+          <div class="stat-box">
+            <div class="num num-alpha" id="statAlpha">0</div>
+            <div class="lbl">Alpha</div>
+          </div>
+          <div class="stat-box">
+            <div class="num" id="statPercent">0%</div>
+            <div class="lbl">Kehadiran</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Tambah Pemain Baru</h2>
+        <div class="row">
+          <div class="field">
+            <label for="playerNameInput">Nama Pemain</label>
+            <input type="text" id="playerNameInput" placeholder="Contoh: Farhan Maulana">
+          </div>
+          <div class="field">
+            <label for="playerGroupInput">Kelompok</label>
+            <select id="playerGroupInput">
+              <option value="6-12">6-12</option>
+              <option value="13-15">13-15</option>
+              <option value="Private">Private</option>
+            </select>
+          </div>
+          <button id="addPlayerBtn" class="btn-primary" type="button">Tambah</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Daftar Absensi Sesi Ini</h2>
+        <p class="helper-text">Klik <strong>Salin Link</strong> untuk mengirim halaman rekap khusus satu anak ke orang tuanya.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama Pemain</th>
+                <th>Kelompok</th>
+                <th>Status</th>
+                <th>Catatan</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" id="recapCard">
+        <div class="card-head">
+          <h2>Rekap Kehadiran per Pemain</h2>
+          <div class="recap-controls">
+            <select id="recapYear" aria-label="Tahun rekap"></select>
+            <select id="recapMonth" aria-label="Bulan rekap">
+              <option value="ALL">Semua Bulan</option>
+              <option value="01">Januari</option>
+              <option value="02">Februari</option>
+              <option value="03">Maret</option>
+              <option value="04">April</option>
+              <option value="05">Mei</option>
+              <option value="06">Juni</option>
+              <option value="07">Juli</option>
+              <option value="08">Agustus</option>
+              <option value="09">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12">Desember</option>
+            </select>
+            <button id="exportRecapBtn" class="btn-secondary" type="button">Export Rekap CSV</button>
+          </div>
+        </div>
+        <p class="helper-text" id="recapSubtitle"></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama Pemain</th>
+                <th>Kelompok</th>
+                <th class="text-center">Hadir</th>
+                <th class="text-center">Izin</th>
+                <th class="text-center">Sakit</th>
+                <th class="text-center">Alpha</th>
+                <th class="text-center">Total Sesi</th>
+                <th class="text-center">% Hadir</th>
+              </tr>
+            </thead>
+            <tbody id="recapBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Matriks Rekap Bulanan (Jan - Des)</h2>
+          <button id="exportMatrixBtn" class="btn-secondary" type="button">Export Matriks CSV</button>
+        </div>
+        <p class="helper-text" id="matrixSubtitle"></p>
+        <div class="table-wrap">
+          <table class="matrix-table">
+            <thead>
+              <tr id="matrixHeadRow"></tr>
+            </thead>
+            <tbody id="matrixBody"></tbody>
+            <tfoot id="matrixFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Ringkasan per Bulan (Semua Kelompok)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Bulan</th>
+                <th>Hari Latihan</th>
+                <th>Hadir</th>
+                <th>Izin</th>
+                <th>Sakit</th>
+                <th>Alpha</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="monthlySummaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Riwayat Tanggal Tercatat (Semua Kelompok)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Hadir</th>
+                <th>Izin</th>
+                <th>Sakit</th>
+                <th>Alpha</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://smjturgxmksonenajzsl.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_0qXKJPUpGuCorBu7OKNL0Q_SCY1GdqV";
+
+    const STATUS_LIST = ["Hadir", "Izin", "Sakit", "Alpha"];
+    const ALLOWED_GROUPS = ["6-12", "13-15", "Private"];
+    const MONTH_NAMES = [
+      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ];
+    const MONTH_SHORT = [
+      "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+      "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
+    ];
+
+    const isConfigured =
+      !SUPABASE_URL.includes("GANTI_DENGAN") &&
+      !SUPABASE_ANON_KEY.includes("GANTI_DENGAN") &&
+      window.supabase;
+
+    const sb = isConfigured
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    let isAdmin = false;
+    let players = [];
+    let attendance = [];
+    let noticeTimer = null;
+
+    const headerSubtitle = document.getElementById("headerSubtitle");
+    const btnOpenParent = document.getElementById("btnOpenParent");
+    const btnOpenAdmin = document.getElementById("btnOpenAdmin");
+    const btnOpenLogin = document.getElementById("btnOpenLogin");
+    const btnLogout = document.getElementById("btnLogout");
+    const noticeBanner = document.getElementById("noticeBanner");
+    const noticeText = document.getElementById("noticeText");
+    const noticeClose = document.getElementById("noticeClose");
+
+    const parentView = document.getElementById("parentView");
+    const parentCodeInput = document.getElementById("parentCodeInput");
+    const parentLookupBtn = document.getElementById("parentLookupBtn");
+    const parentClearBtn = document.getElementById("parentClearBtn");
+    const parentResultCard = document.getElementById("parentResultCard");
+    const parentPlayerName = document.getElementById("parentPlayerName");
+    const parentPlayerGroup = document.getElementById("parentPlayerGroup");
+    const parentMonthlyBody = document.getElementById("parentMonthlyBody");
+    const parentRecordsBody = document.getElementById("parentRecordsBody");
+
+    const loginView = document.getElementById("loginView");
+    const loginEmail = document.getElementById("loginEmail");
+    const loginPassword = document.getElementById("loginPassword");
+    const loginSubmitBtn = document.getElementById("loginSubmitBtn");
+    const loginBackBtn = document.getElementById("loginBackBtn");
+
+    const adminView = document.getElementById("adminView");
+    const refreshDataBtn = document.getElementById("refreshDataBtn");
+    const sessionDate = document.getElementById("sessionDate");
+    const groupFilter = document.getElementById("groupFilter");
+    const playerNameInput = document.getElementById("playerNameInput");
+    const playerGroupInput = document.getElementById("playerGroupInput");
+    const addPlayerBtn = document.getElementById("addPlayerBtn");
+    const exportCsvBtn = document.getElementById("exportCsvBtn");
+    const recapCard = document.getElementById("recapCard");
+    const recapYear = document.getElementById("recapYear");
+    const recapMonth = document.getElementById("recapMonth");
+    const recapSubtitle = document.getElementById("recapSubtitle");
+    const exportRecapBtn = document.getElementById("exportRecapBtn");
+    const matrixSubtitle = document.getElementById("matrixSubtitle");
+    const matrixHeadRow = document.getElementById("matrixHeadRow");
+    const matrixBody = document.getElementById("matrixBody");
+    const matrixFoot = document.getElementById("matrixFoot");
+    const exportMatrixBtn = document.getElementById("exportMatrixBtn");
+    const attendanceBody = document.getElementById("attendanceBody");
+    const recapBody = document.getElementById("recapBody");
+    const monthlySummaryBody = document.getElementById("monthlySummaryBody");
+    const historyBody = document.getElementById("historyBody");
+
+    function showNotice(message, isError) {
+      if (noticeTimer) {
+        clearTimeout(noticeTimer);
+        noticeTimer = null;
+      }
+      noticeText.textContent = message;
+      noticeBanner.className = "notice " + (isError ? "notice-err" : "notice-ok");
+      if (!isError) {
+        noticeTimer = setTimeout(() => {
+          noticeBanner.classList.add("hidden");
+        }, 3500);
+      }
+    }
+
+    function hideNotice() {
+      noticeBanner.classList.add("hidden");
+    }
+
+    function getToday() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now.getTime() - offset).toISOString().split("T")[0];
+    }
+
+    function formatMonthLabel(ym) {
+      const parts = ym.split("-");
+      const year = parts[0];
+      const monthIndex = Number(parts[1]) - 1;
+      return (MONTH_NAMES[monthIndex] || ym) + " " + year;
+    }
+
+    function formatShortMonthLabel(ym) {
+      const parts = ym.split("-");
+      const year = parts[0];
+      const monthIndex = Number(parts[1]) - 1;
+      return (MONTH_SHORT[monthIndex] || ym) + " " + year;
+    }
+
+    function setActiveView(view) {
+      parentView.classList.toggle("hidden", view !== "parent");
+      loginView.classList.toggle("hidden", view !== "login");
+      adminView.classList.toggle("hidden", view !== "admin");
+
+      if (view === "admin") {
+        headerSubtitle.textContent = "Mode Admin — Data tersinkron ke Supabase";
+      } else if (view === "login") {
+        headerSubtitle.textContent = "Autentikasi Admin / Pelatih";
+      } else {
+        headerSubtitle.textContent = "Portal Rekap Kehadiran Siswa (Hanya Lihat)";
+      }
+
+      btnOpenParent.classList.toggle("hidden", !(isAdmin && view === "admin"));
+      btnOpenAdmin.classList.toggle("hidden", !(isAdmin && view !== "admin"));
+      btnOpenLogin.classList.toggle("hidden", isAdmin || view === "login");
+      btnLogout.classList.toggle("hidden", !isAdmin);
+    }
+
+    async function verifyAdminStatus(userId) {
+      const { data, error } = await sb
+        .from("admins")
+        .select("user_id")
+        .eq("user_id", userId)
+        .maybeSingle();
+
+      if (error) {
+        return false;
+      }
+      return Boolean(data);
+    }
+
+    async function fetchAdminData() {
+      if (!sb || !isAdmin) return;
+      refreshDataBtn.disabled = true;
+
+      const [playersRes, attendanceRes] = await Promise.all([
+        sb.from("players").select("id, name, group_name, access_code, created_at").order("name", { ascending: true }),
+        sb.from("attendance").select("id, player_id, session_date, status, note").order("session_date", { ascending: false })
+      ]);
+
+      refreshDataBtn.disabled = false;
+
+      if (playersRes.error) {
+        showNotice("Gagal memuat data pemain: " + playersRes.error.message, true);
+        return;
+      }
+      if (attendanceRes.error) {
+        showNotice("Gagal memuat data absensi: " + attendanceRes.error.message, true);
+        return;
+      }
+
+      players = playersRes.data || [];
+      attendance = attendanceRes.data || [];
+      renderAll();
+    }
+
+    async function handleLogin() {
+      if (!sb) {
+        showNotice("Isi SUPABASE_URL dan SUPABASE_ANON_KEY terlebih dahulu.", true);
+        return;
+      }
+
+      const email = loginEmail.value.trim();
+      const password = loginPassword.value;
+      if (!email || !password) {
+        showNotice("Email dan password wajib diisi.", true);
+        return;
+      }
+
+      loginSubmitBtn.disabled = true;
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      loginSubmitBtn.disabled = false;
+
+      if (error) {
+        showNotice("Login gagal: " + error.message, true);
+        return;
+      }
+
+      const allowed = await verifyAdminStatus(data.user.id);
+      if (!allowed) {
+        await sb.auth.signOut();
+        isAdmin = false;
+        showNotice("Akun ini tidak terdaftar sebagai admin.", true);
+        return;
+      }
+
+      isAdmin = true;
+      loginPassword.value = "";
+      hideNotice();
+      setActiveView("admin");
+      await fetchAdminData();
+    }
+
+    async function handleLogout() {
+      if (sb) {
+        await sb.auth.signOut();
+      }
+      isAdmin = false;
+      players = [];
+      attendance = [];
+      setActiveView("parent");
+      showNotice("Berhasil keluar dari mode admin.", false);
+    }
+
+    async function loadParentRecap(rawCode) {
+      if (!sb) {
+        showNotice("Konfigurasi Supabase belum diisi.", true);
+        return;
+      }
+
+      const code = String(rawCode || "").trim().toUpperCase();
+      if (code.length < 8) {
+        showNotice("Masukkan kode akses siswa yang valid.", true);
+        parentResultCard.classList.add("hidden");
+        return;
+      }
+
+      parentLookupBtn.disabled = true;
+      const { data, error } = await sb.rpc("get_player_recap_by_code", { p_code: code });
+      parentLookupBtn.disabled = false;
+
+      if (error) {
+        showNotice("Gagal memuat rekap: " + error.message, true);
+        parentResultCard.classList.add("hidden");
+        return;
+      }
+
+      if (!data) {
+        showNotice("Kode akses tidak ditemukan. Periksa kembali kode dari pelatih.", true);
+        parentResultCard.classList.add("hidden");
+        return;
+      }
+
+      hideNotice();
+      renderParentView(data);
+    }
+
+    function renderParentView(data) {
+      parentPlayerName.textContent = data.name || "-";
+      parentPlayerGroup.textContent = data.group_name || "-";
+
+      const s = data.summary || { Hadir: 0, Izin: 0, Sakit: 0, Alpha: 0, total: 0 };
+      const pct = s.total > 0 ? Math.round((s.Hadir / s.total) * 100) : 0;
+
+      document.getElementById("pStatHadir").textContent = s.Hadir;
+      document.getElementById("pStatIzin").textContent = s.Izin;
+      document.getElementById("pStatSakit").textContent = s.Sakit;
+      document.getElementById("pStatAlpha").textContent = s.Alpha;
+      document.getElementById("pStatTotal").textContent = s.total;
+      document.getElementById("pStatPercent").textContent = pct + "%";
+
+      parentMonthlyBody.innerHTML = "";
+      const monthly = Array.isArray(data.monthly) ? data.monthly : [];
+      if (monthly.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 6;
+        td.className = "empty";
+        td.textContent = "Belum ada rekap bulanan.";
+        tr.appendChild(td);
+        parentMonthlyBody.appendChild(tr);
+      } else {
+        monthly.forEach(m => {
+          const tr = document.createElement("tr");
+
+          const tdM = document.createElement("td");
+          tdM.style.fontWeight = "600";
+          tdM.textContent = formatMonthLabel(m.month);
+
+          const tdH = document.createElement("td");
+          tdH.className = "text-center num-hadir";
+          tdH.textContent = m.hadir;
+
+          const tdI = document.createElement("td");
+          tdI.className = "text-center num-izin";
+          tdI.textContent = m.izin;
+
+          const tdS = document.createElement("td");
+          tdS.className = "text-center num-sakit";
+          tdS.textContent = m.sakit;
+
+          const tdA = document.createElement("td");
+          tdA.className = "text-center num-alpha";
+          tdA.textContent = m.alpha;
+
+          const tdT = document.createElement("td");
+          tdT.className = "text-center";
+          tdT.style.fontWeight = "600";
+          tdT.textContent = m.total;
+
+          tr.appendChild(tdM);
+          tr.appendChild(tdH);
+          tr.appendChild(tdI);
+          tr.appendChild(tdS);
+          tr.appendChild(tdA);
+          tr.appendChild(tdT);
+          parentMonthlyBody.appendChild(tr);
+        });
+      }
+
+      parentRecordsBody.innerHTML = "";
+      const records = Array.isArray(data.records) ? data.records : [];
+      if (records.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 3;
+        td.className = "empty";
+        td.textContent = "Belum ada riwayat absensi.";
+        tr.appendChild(td);
+        parentRecordsBody.appendChild(tr);
+      } else {
+        records.forEach(r => {
+          const tr = document.createElement("tr");
+
+          const tdDate = document.createElement("td");
+          tdDate.style.fontWeight = "600";
+          tdDate.textContent = r.date;
+
+          const tdStatus = document.createElement("td");
+          const badge = document.createElement("span");
+          badge.className = "badge-status badge-status-" + r.status;
+          badge.textContent = r.status;
+          tdStatus.appendChild(badge);
+
+          const tdNote = document.createElement("td");
+          tdNote.textContent = r.note || "-";
+
+          tr.appendChild(tdDate);
+          tr.appendChild(tdStatus);
+          tr.appendChild(tdNote);
+          parentRecordsBody.appendChild(tr);
+        });
+      }
+
+      parentResultCard.classList.remove("hidden");
+    }
+
+    function findRecord(date, playerId) {
+      return attendance.find(r => r.session_date === date && r.player_id === playerId);
+    }
+
+    function upsertLocalAttendance(record) {
+      const idx = attendance.findIndex(
+        r => r.session_date === record.session_date && r.player_id === record.player_id
+      );
+      if (idx >= 0) {
+        attendance[idx] = record;
+      } else {
+        attendance.push(record);
+      }
+    }
+
+    function removeLocalAttendance(date, playerId) {
+      attendance = attendance.filter(
+        r => !(r.session_date === date && r.player_id === playerId)
+      );
+    }
+
+    function getPlayerRecap(playerId, prefix) {
+      const counts = { Hadir: 0, Izin: 0, Sakit: 0, Alpha: 0 };
+
+      attendance.forEach(r => {
+        if (r.player_id !== playerId || !r.status) return;
+        if (prefix !== "ALL" && !r.session_date.startsWith(prefix)) return;
+        counts[r.status]++;
+      });
+
+      const total = counts.Hadir + counts.Izin + counts.Sakit + counts.Alpha;
+      const pct = total > 0 ? Math.round((counts.Hadir / total) * 100) : 0;
+
+      return { ...counts, total, pct };
+    }
+
+    function getMonthHadirCount(playerId, year, monthIndex) {
+      const ym = year + "-" + String(monthIndex + 1).padStart(2, "0");
+      let count = 0;
+      attendance.forEach(r => {
+        if (r.player_id === playerId && r.status === "Hadir" && r.session_date.startsWith(ym)) {
+          count++;
+        }
+      });
+      return count;
+    }
+
+    function getVisiblePlayers() {
+      const filter = groupFilter.value;
+      if (filter === "ALL") return players;
+      return players.filter(p => p.group_name === filter);
+    }
+
+    function updateRecapYearOptions(preferredYear) {
+      const prev = preferredYear || recapYear.value || getToday().slice(0, 4);
+      const currentYear = Number(getToday().slice(0, 4));
+      const yearsSet = new Set([
+        String(currentYear - 1),
+        String(currentYear),
+        String(currentYear + 1)
+      ]);
+
+      if (sessionDate.value && sessionDate.value.length >= 4) {
+        yearsSet.add(sessionDate.value.slice(0, 4));
+      }
+
+      attendance.forEach(r => {
+        if (r.session_date && r.session_date.length >= 4) {
+          yearsSet.add(r.session_date.slice(0, 4));
+        }
+      });
+
+      const years = Array.from(yearsSet).sort((a, b) => b.localeCompare(a));
+      recapYear.innerHTML = "";
+
+      const allOpt = document.createElement("option");
+      allOpt.value = "ALL";
+      allOpt.textContent = "Semua Waktu";
+      recapYear.appendChild(allOpt);
+
+      years.forEach(y => {
+        const opt = document.createElement("option");
+        opt.value = y;
+        opt.textContent = y;
+        recapYear.appendChild(opt);
+      });
+
+      if (prev === "ALL" || years.includes(prev)) {
+        recapYear.value = prev;
+      } else {
+        recapYear.value = String(currentYear);
+      }
+
+      recapMonth.disabled = recapYear.value === "ALL";
+      if (recapYear.value === "ALL") {
+        recapMonth.value = "ALL";
+      }
+    }
+
+    function getSelectedRecapState() {
+      const year = recapYear.value;
+      const month = recapMonth.value;
+      if (year === "ALL") {
+        return { prefix: "ALL", label: "Semua Waktu", tag: "semua-waktu" };
+      }
+      if (month === "ALL") {
+        return { prefix: year + "-", label: "Tahun " + year, tag: year };
+      }
+      const idx = Number(month) - 1;
+      return {
+        prefix: year + "-" + month,
+        label: (MONTH_NAMES[idx] || month) + " " + year,
+        tag: year + "-" + month
+      };
+    }
+
+    function getMatrixYear() {
+      if (recapYear.value && recapYear.value !== "ALL") {
+        return recapYear.value;
+      }
+      if (sessionDate.value && sessionDate.value.length >= 4) {
+        return sessionDate.value.slice(0, 4);
+      }
+      return getToday().slice(0, 4);
+    }
+
+    function getRecapRows() {
+      const state = getSelectedRecapState();
+      return getVisiblePlayers()
+        .map(p => ({ player: p, ...getPlayerRecap(p.id, state.prefix) }))
+        .sort((a, b) => {
+          if (b.Hadir !== a.Hadir) return b.Hadir - a.Hadir;
+          return a.player.name.localeCompare(b.player.name);
+        });
+    }
+
+    function getMatrixRows() {
+      const year = getMatrixYear();
+      return getVisiblePlayers()
+        .map(p => {
+          const months = [];
+          let total = 0;
+          for (let i = 0; i < 12; i++) {
+            const c = getMonthHadirCount(p.id, year, i);
+            months.push(c);
+            total += c;
+          }
+          return { player: p, months, total };
+        })
+        .sort((a, b) => {
+          if (b.total !== a.total) return b.total - a.total;
+          return a.player.name.localeCompare(b.player.name);
+        });
+    }
+
+    async function setStatus(playerId, status, currentNoteValue) {
+      const date = sessionDate.value;
+      if (!date || !isAdmin) return;
+
+      const existing = findRecord(date, playerId);
+      const nextStatus = existing && existing.status === status ? null : status;
+      const noteText = typeof currentNoteValue === "string"
+        ? currentNoteValue
+        : (existing ? existing.note : "");
+
+      if (nextStatus === null && noteText.trim() === "") {
+        const { error } = await sb
+          .from("attendance")
+          .delete()
+          .eq("player_id", playerId)
+          .eq("session_date", date);
+
+        if (error) {
+          showNotice("Gagal menghapus status: " + error.message, true);
+          return;
+        }
+        removeLocalAttendance(date, playerId);
+        renderAll();
+        return;
+      }
+
+      const { data, error } = await sb
+        .from("attendance")
+        .upsert(
+          {
+            player_id: playerId,
+            session_date: date,
+            status: nextStatus,
+            note: noteText,
+            updated_at: new Date().toISOString()
+          },
+          { onConflict: "player_id,session_date" }
+        )
+        .select("id, player_id, session_date, status, note")
+        .single();
+
+      if (error) {
+        showNotice("Gagal menyimpan absensi: " + error.message, true);
+        return;
+      }
+
+      upsertLocalAttendance(data);
+      renderAll();
+    }
+
+    async function setNote(playerId, note) {
+      const date = sessionDate.value;
+      if (!date || !isAdmin) return;
+
+      const existing = findRecord(date, playerId);
+      const currentStatus = existing ? existing.status : null;
+
+      if (currentStatus === null && note.trim() === "") {
+        if (!existing) return;
+        const { error } = await sb
+          .from("attendance")
+          .delete()
+          .eq("player_id", playerId)
+          .eq("session_date", date);
+
+        if (error) {
+          showNotice("Gagal menghapus catatan: " + error.message, true);
+          return;
+        }
+        removeLocalAttendance(date, playerId);
+        renderAll();
+        return;
+      }
+
+      const { data, error } = await sb
+        .from("attendance")
+        .upsert(
+          {
+            player_id: playerId,
+            session_date: date,
+            status: currentStatus,
+            note: note,
+            updated_at: new Date().toISOString()
+          },
+          { onConflict: "player_id,session_date" }
+        )
+        .select("id, player_id, session_date, status, note")
+        .single();
+
+      if (error) {
+        showNotice("Gagal menyimpan catatan: " + error.message, true);
+        return;
+      }
+
+      upsertLocalAttendance(data);
+    }
+
+    async function updatePlayerGroup(playerId, newGroup) {
+      const player = players.find(p => p.id === playerId);
+      if (!player || player.group_name === newGroup || !isAdmin) return;
+
+      const { error } = await sb
+        .from("players")
+        .update({ group_name: newGroup })
+        .eq("id", playerId);
+
+      if (error) {
+        showNotice("Gagal mengubah kelompok: " + error.message, true);
+        renderAll();
+        return;
+      }
+
+      player.group_name = newGroup;
+      renderAll();
+    }
+
+    async function addPlayer() {
+      if (!isAdmin) return;
+      const name = playerNameInput.value.trim();
+      const group = playerGroupInput.value;
+      if (!name) {
+        showNotice("Nama pemain tidak boleh kosong.", true);
+        return;
+      }
+
+      addPlayerBtn.disabled = true;
+      const { data, error } = await sb
+        .from("players")
+        .insert({ name, group_name: group })
+        .select("id, name, group_name, access_code, created_at")
+        .single();
+      addPlayerBtn.disabled = false;
+
+      if (error) {
+        showNotice("Gagal menambah pemain: " + error.message, true);
+        return;
+      }
+
+      players.push(data);
+      players.sort((a, b) => a.name.localeCompare(b.name));
+      playerNameInput.value = "";
+      renderAll();
+      showNotice("Pemain ditambahkan. Kode akses: " + data.access_code, false);
+    }
+
+    async function deletePlayer(playerId, playerName) {
+      if (!isAdmin) return;
+      if (!confirm("Hapus " + playerName + " beserta seluruh riwayat absensinya?")) {
+        return;
+      }
+
+      const { error } = await sb
+        .from("players")
+        .delete()
+        .eq("id", playerId);
+
+      if (error) {
+        showNotice("Gagal menghapus pemain: " + error.message, true);
+        return;
+      }
+
+      players = players.filter(p => p.id !== playerId);
+      attendance = attendance.filter(r => r.player_id !== playerId);
+      renderAll();
+      showNotice(playerName + " berhasil dihapus.", false);
+    }
+
+    async function copyShareLink(player) {
+      const url = window.location.origin + window.location.pathname + "?kode=" + encodeURIComponent(player.access_code);
+      try {
+        await navigator.clipboard.writeText(url);
+        showNotice("Link orang tua untuk " + player.name + " berhasil disalin.", false);
+      } catch (e) {
+        window.prompt("Salin link orang tua berikut:", url);
+      }
+    }
+
+    function renderStats(visiblePlayers, currentDate) {
+      let hadir = 0;
+      let izin = 0;
+      let sakit = 0;
+      let alpha = 0;
+
+      visiblePlayers.forEach(p => {
+        const rec = findRecord(currentDate, p.id);
+        if (!rec || !rec.status) return;
+        if (rec.status === "Hadir") hadir++;
+        else if (rec.status === "Izin") izin++;
+        else if (rec.status === "Sakit") sakit++;
+        else if (rec.status === "Alpha") alpha++;
+      });
+
+      const total = visiblePlayers.length;
+      const pct = total > 0 ? Math.round((hadir / total) * 100) : 0;
+
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statHadir").textContent = hadir;
+      document.getElementById("statIzin").textContent = izin;
+      document.getElementById("statSakit").textContent = sakit;
+      document.getElementById("statAlpha").textContent = alpha;
+      document.getElementById("statPercent").textContent = pct + "%";
+    }
+
+    function renderTable() {
+      const currentDate = sessionDate.value;
+      const currentMonthPrefix = currentDate ? currentDate.slice(0, 7) : "";
+      const visiblePlayers = getVisiblePlayers();
+      attendanceBody.innerHTML = "";
+
+      if (visiblePlayers.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 5;
+        td.className = "empty";
+        td.textContent = "Belum ada pemain pada kelompok ini.";
+        tr.appendChild(td);
+        attendanceBody.appendChild(tr);
+        renderStats(visiblePlayers, currentDate);
+        return;
+      }
+
+      visiblePlayers.forEach(p => {
+        const rec = findRecord(currentDate, p.id);
+        const currentStatus = rec && rec.status ? rec.status : "";
+        const currentNote = rec ? rec.note : "";
+        const allTime = getPlayerRecap(p.id, "ALL");
+        const monthRecap = currentMonthPrefix
+          ? getPlayerRecap(p.id, currentMonthPrefix)
+          : { Hadir: 0 };
+
+        const tr = document.createElement("tr");
+
+        const tdName = document.createElement("td");
+        const nameDiv = document.createElement("div");
+        nameDiv.className = "player-name";
+        nameDiv.textContent = p.name;
+
+        const subDiv = document.createElement("div");
+        subDiv.className = "player-sub";
+        const monthText = currentMonthPrefix ? formatShortMonthLabel(currentMonthPrefix) : "-";
+        subDiv.textContent = "Total hadir: " + allTime.Hadir + "x | " + monthText + ": " + monthRecap.Hadir + "x";
+
+        const codeDiv = document.createElement("div");
+        codeDiv.className = "code-line";
+        const codePill = document.createElement("span");
+        codePill.className = "code-pill";
+        codePill.textContent = p.access_code;
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "btn-link btn-mini";
+        copyBtn.textContent = "Salin Link";
+        copyBtn.addEventListener("click", () => copyShareLink(p));
+        codeDiv.appendChild(codePill);
+        codeDiv.appendChild(copyBtn);
+
+        tdName.appendChild(nameDiv);
+        tdName.appendChild(subDiv);
+        tdName.appendChild(codeDiv);
+
+        const tdGroup = document.createElement("td");
+        const groupSelect = document.createElement("select");
+        groupSelect.className = "group-select";
+        groupSelect.setAttribute("aria-label", "Kelompok " + p.name);
+        ALLOWED_GROUPS.forEach(g => {
+          const opt = document.createElement("option");
+          opt.value = g;
+          opt.textContent = g;
+          groupSelect.appendChild(opt);
+        });
+        groupSelect.value = p.group_name;
+        groupSelect.addEventListener("change", e => updatePlayerGroup(p.id, e.target.value));
+        tdGroup.appendChild(groupSelect);
+
+        const noteInput = document.createElement("input");
+        noteInput.type = "text";
+        noteInput.className = "note-input";
+        noteInput.placeholder = "Opsional...";
+        noteInput.value = currentNote;
+        noteInput.addEventListener("change", e => setNote(p.id, e.target.value));
+
+        const tdStatus = document.createElement("td");
+        const btnWrap = document.createElement("div");
+        btnWrap.className = "status-group";
+        STATUS_LIST.forEach(st => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = st;
+          btn.className = "status-btn" + (currentStatus === st ? " active-" + st : "");
+          btn.addEventListener("click", () => setStatus(p.id, st, noteInput.value));
+          btnWrap.appendChild(btn);
+        });
+        tdStatus.appendChild(btnWrap);
+
+        const tdNote = document.createElement("td");
+        tdNote.appendChild(noteInput);
+
+        const tdAction = document.createElement("td");
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-delete";
+        delBtn.textContent = "Hapus";
+        delBtn.addEventListener("click", () => deletePlayer(p.id, p.name));
+        tdAction.appendChild(delBtn);
+
+        tr.appendChild(tdName);
+        tr.appendChild(tdGroup);
+        tr.appendChild(tdStatus);
+        tr.appendChild(tdNote);
+        tr.appendChild(tdAction);
+        attendanceBody.appendChild(tr);
+      });
+
+      renderStats(visiblePlayers, currentDate);
+    }
+
+    function renderRecap() {
+      const state = getSelectedRecapState();
+      recapSubtitle.textContent = "Menampilkan periode: " + state.label + " (mengikuti Filter Kelompok di atas). Urutan otomatis dari hadir terbanyak.";
+
+      const rows = getRecapRows();
+      recapBody.innerHTML = "";
+
+      if (rows.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 8;
+        td.className = "empty";
+        td.textContent = "Belum ada pemain pada kelompok ini.";
+        tr.appendChild(td);
+        recapBody.appendChild(tr);
+        return;
+      }
+
+      rows.forEach(item => {
+        const tr = document.createElement("tr");
+
+        const tdName = document.createElement("td");
+        tdName.className = "player-name";
+        tdName.textContent = item.player.name;
+
+        const tdGroup = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = "badge-group";
+        badge.textContent = item.player.group_name;
+        tdGroup.appendChild(badge);
+
+        const tdH = document.createElement("td");
+        tdH.className = "text-center num-hadir";
+        tdH.textContent = item.Hadir;
+
+        const tdI = document.createElement("td");
+        tdI.className = "text-center num-izin";
+        tdI.textContent = item.Izin;
+
+        const tdS = document.createElement("td");
+        tdS.className = "text-center num-sakit";
+        tdS.textContent = item.Sakit;
+
+        const tdA = document.createElement("td");
+        tdA.className = "text-center num-alpha";
+        tdA.textContent = item.Alpha;
+
+        const tdTotal = document.createElement("td");
+        tdTotal.className = "text-center";
+        tdTotal.textContent = item.total;
+
+        const tdPct = document.createElement("td");
+        tdPct.className = "text-center";
+        tdPct.style.fontWeight = "600";
+        tdPct.textContent = item.pct + "%";
+
+        tr.appendChild(tdName);
+        tr.appendChild(tdGroup);
+        tr.appendChild(tdH);
+        tr.appendChild(tdI);
+        tr.appendChild(tdS);
+        tr.appendChild(tdA);
+        tr.appendChild(tdTotal);
+        tr.appendChild(tdPct);
+        recapBody.appendChild(tr);
+      });
+    }
+
+    function renderMatrix() {
+      const year = getMatrixYear();
+      const activeMonthIdx = (recapYear.value !== "ALL" && recapMonth.value !== "ALL")
+        ? Number(recapMonth.value) - 1
+        : -1;
+
+      matrixSubtitle.textContent = "Jumlah hadir tiap bulan sepanjang Tahun " + year + " (mengikuti Filter Kelompok di atas).";
+
+      matrixHeadRow.innerHTML = "";
+      const thName = document.createElement("th");
+      thName.textContent = "Nama Pemain";
+      const thGroup = document.createElement("th");
+      thGroup.textContent = "Kelompok";
+      matrixHeadRow.appendChild(thName);
+      matrixHeadRow.appendChild(thGroup);
+
+      MONTH_SHORT.forEach((lbl, idx) => {
+        const th = document.createElement("th");
+        th.className = "text-center" + (idx === activeMonthIdx ? " col-active" : "");
+        th.textContent = lbl;
+        matrixHeadRow.appendChild(th);
+      });
+
+      const thTotal = document.createElement("th");
+      thTotal.className = "text-center";
+      thTotal.textContent = "Total";
+      matrixHeadRow.appendChild(thTotal);
+
+      const rows = getMatrixRows();
+      matrixBody.innerHTML = "";
+      matrixFoot.innerHTML = "";
+
+      if (rows.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 15;
+        td.className = "empty";
+        td.textContent = "Belum ada pemain pada kelompok ini.";
+        tr.appendChild(td);
+        matrixBody.appendChild(tr);
+        return;
+      }
+
+      const monthSums = Array(12).fill(0);
+      let grandTotal = 0;
+
+      rows.forEach(item => {
+        const tr = document.createElement("tr");
+
+        const tdName = document.createElement("td");
+        tdName.className = "player-name";
+        tdName.textContent = item.player.name;
+
+        const tdGroup = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = "badge-group";
+        badge.textContent = item.player.group_name;
+        tdGroup.appendChild(badge);
+
+        tr.appendChild(tdName);
+        tr.appendChild(tdGroup);
+
+        item.months.forEach((val, idx) => {
+          monthSums[idx] += val;
+          const td = document.createElement("td");
+          td.className = "text-center" + (idx === activeMonthIdx ? " col-active" : "");
+          if (val > 0) {
+            td.className += " num-hadir";
+            td.textContent = val;
+          } else {
+            td.className += " num-zero";
+            td.textContent = "0";
+          }
+          tr.appendChild(td);
+        });
+
+        grandTotal += item.total;
+        const tdTotal = document.createElement("td");
+        tdTotal.className = "text-center";
+        tdTotal.style.fontWeight = "700";
+        tdTotal.textContent = item.total;
+        tr.appendChild(tdTotal);
+
+        matrixBody.appendChild(tr);
+      });
+
+      const footTr = document.createElement("tr");
+      const footLabel = document.createElement("td");
+      footLabel.colSpan = 2;
+      footLabel.textContent = "Total Hadir Tim";
+      footTr.appendChild(footLabel);
+
+      monthSums.forEach((sum, idx) => {
+        const td = document.createElement("td");
+        td.className = "text-center" + (idx === activeMonthIdx ? " col-active" : "");
+        td.textContent = sum;
+        footTr.appendChild(td);
+      });
+
+      const footGrand = document.createElement("td");
+      footGrand.className = "text-center";
+      footGrand.textContent = grandTotal;
+      footTr.appendChild(footGrand);
+
+      matrixFoot.appendChild(footTr);
+    }
+
+    function renderMonthlySummary() {
+      const grouped = {};
+      attendance.forEach(r => {
+        if (!r.status || !r.session_date) return;
+        const ym = r.session_date.slice(0, 7);
+        if (!grouped[ym]) {
+          grouped[ym] = { Hadir: 0, Izin: 0, Sakit: 0, Alpha: 0, dates: new Set() };
+        }
+        grouped[ym][r.status]++;
+        grouped[ym].dates.add(r.session_date);
+      });
+
+      const months = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
+      monthlySummaryBody.innerHTML = "";
+
+      if (months.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 7;
+        td.className = "empty";
+        td.textContent = "Belum ada ringkasan bulanan tersimpan.";
+        tr.appendChild(td);
+        monthlySummaryBody.appendChild(tr);
+        return;
+      }
+
+      months.forEach(ym => {
+        const d = grouped[ym];
+        const tr = document.createElement("tr");
+
+        const tdMonth = document.createElement("td");
+        tdMonth.textContent = formatMonthLabel(ym);
+        tdMonth.style.fontWeight = "600";
+
+        const tdDays = document.createElement("td");
+        tdDays.textContent = d.dates.size + " hari";
+
+        const tdH = document.createElement("td");
+        tdH.className = "num-hadir";
+        tdH.textContent = d.Hadir;
+
+        const tdI = document.createElement("td");
+        tdI.className = "num-izin";
+        tdI.textContent = d.Izin;
+
+        const tdS = document.createElement("td");
+        tdS.className = "num-sakit";
+        tdS.textContent = d.Sakit;
+
+        const tdA = document.createElement("td");
+        tdA.className = "num-alpha";
+        tdA.textContent = d.Alpha;
+
+        const tdAct = document.createElement("td");
+        const viewBtn = document.createElement("button");
+        viewBtn.type = "button";
+        viewBtn.className = "btn-link";
+        viewBtn.textContent = "Lihat Rekap";
+        viewBtn.addEventListener("click", () => {
+          const yr = ym.slice(0, 4);
+          const mo = ym.slice(5, 7);
+          updateRecapYearOptions(yr);
+          recapMonth.disabled = false;
+          recapMonth.value = mo;
+          renderRecap();
+          renderMatrix();
+          recapCard.scrollIntoView({ behavior: "smooth" });
+        });
+        tdAct.appendChild(viewBtn);
+
+        tr.appendChild(tdMonth);
+        tr.appendChild(tdDays);
+        tr.appendChild(tdH);
+        tr.appendChild(tdI);
+        tr.appendChild(tdS);
+        tr.appendChild(tdA);
+        tr.appendChild(tdAct);
+        monthlySummaryBody.appendChild(tr);
+      });
+    }
+
+    function renderHistory() {
+      const grouped = {};
+      attendance.forEach(r => {
+        if (!r.status || !r.session_date) return;
+        if (!grouped[r.session_date]) {
+          grouped[r.session_date] = { Hadir: 0, Izin: 0, Sakit: 0, Alpha: 0 };
+        }
+        grouped[r.session_date][r.status]++;
+      });
+
+      const dates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
+      historyBody.innerHTML = "";
+
+      if (dates.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 6;
+        td.className = "empty";
+        td.textContent = "Belum ada riwayat absensi tersimpan.";
+        tr.appendChild(td);
+        historyBody.appendChild(tr);
+        return;
+      }
+
+      dates.forEach(date => {
+        const d = grouped[date];
+        const tr = document.createElement("tr");
+
+        const tdDate = document.createElement("td");
+        tdDate.textContent = date;
+        tdDate.style.fontWeight = "600";
+
+        const tdH = document.createElement("td");
+        tdH.textContent = d.Hadir;
+
+        const tdI = document.createElement("td");
+        tdI.textContent = d.Izin;
+
+        const tdS = document.createElement("td");
+        tdS.textContent = d.Sakit;
+
+        const tdA = document.createElement("td");
+        tdA.textContent = d.Alpha;
+
+        const tdAct = document.createElement("td");
+        const viewBtn = document.createElement("button");
+        viewBtn.type = "button";
+        viewBtn.className = "btn-link";
+        viewBtn.textContent = "Lihat";
+        viewBtn.addEventListener("click", () => {
+          sessionDate.value = date;
+          renderAll();
+        });
+        tdAct.appendChild(viewBtn);
+
+        tr.appendChild(tdDate);
+        tr.appendChild(tdH);
+        tr.appendChild(tdI);
+        tr.appendChild(tdS);
+        tr.appendChild(tdA);
+        tr.appendChild(tdAct);
+        historyBody.appendChild(tr);
+      });
+    }
+
+    function csvEscape(value) {
+      const str = String(value ?? "");
+      return "\"" + str.replaceAll("\"", "\"\"") + "\"";
+    }
+
+    function downloadCSV(filename, lines) {
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], {
+        type: "text/csv;charset=utf-8;"
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCSV() {
+      const validRecords = attendance.filter(r => r.status !== null && r.status !== "");
+      if (validRecords.length === 0) {
+        showNotice("Belum ada data absensi untuk diekspor.", true);
+        return;
+      }
+
+      const sorted = validRecords.slice().sort((a, b) => b.session_date.localeCompare(a.session_date));
+      const rows = ["Tanggal,Nama Pemain,Kelompok,Status,Catatan"];
+
+      sorted.forEach(r => {
+        const player = players.find(p => p.id === r.player_id);
+        const name = player ? player.name : "Pemain Dihapus";
+        const group = player ? player.group_name : "-";
+        rows.push([
+          csvEscape(r.session_date),
+          csvEscape(name),
+          csvEscape(group),
+          csvEscape(r.status),
+          csvEscape(r.note)
+        ].join(","));
+      });
+
+      downloadCSV("absensi-covina.csv", rows);
+    }
+
+    function exportRecapCSV() {
+      const recapRows = getRecapRows();
+      if (recapRows.length === 0) {
+        showNotice("Belum ada data pemain untuk diekspor.", true);
+        return;
+      }
+
+      const state = getSelectedRecapState();
+      const rows = ["Nama Pemain,Kelompok,Periode,Hadir,Izin,Sakit,Alpha,Total Sesi,Persentase Hadir"];
+
+      recapRows.forEach(item => {
+        rows.push([
+          csvEscape(item.player.name),
+          csvEscape(item.player.group_name),
+          csvEscape(state.label),
+          csvEscape(item.Hadir),
+          csvEscape(item.Izin),
+          csvEscape(item.Sakit),
+          csvEscape(item.Alpha),
+          csvEscape(item.total),
+          csvEscape(item.pct + "%")
+        ].join(","));
+      });
+
+      downloadCSV("rekap-kehadiran-" + state.tag + ".csv", rows);
+    }
+
+    function exportMatrixCSV() {
+      const rowsData = getMatrixRows();
+      if (rowsData.length === 0) {
+        showNotice("Belum ada data pemain untuk diekspor.", true);
+        return;
+      }
+
+      const year = getMatrixYear();
+      const header = ["Nama Pemain", "Kelompok"].concat(MONTH_SHORT).concat(["Total Hadir"]);
+      const lines = [header.join(",")];
+      const monthSums = Array(12).fill(0);
+      let grandTotal = 0;
+
+      rowsData.forEach(item => {
+        item.months.forEach((v, idx) => {
+          monthSums[idx] += v;
+        });
+        grandTotal += item.total;
+
+        const rowCols = [
+          csvEscape(item.player.name),
+          csvEscape(item.player.group_name)
+        ].concat(item.months.map(v => csvEscape(v))).concat([csvEscape(item.total)]);
+        lines.push(rowCols.join(","));
+      });
+
+      const totalCols = [
+        csvEscape("Total Hadir Tim"),
+        csvEscape("-")
+      ].concat(monthSums.map(v => csvEscape(v))).concat([csvEscape(grandTotal)]);
+      lines.push(totalCols.join(","));
+
+      downloadCSV("rekap-bulanan-" + year + ".csv", lines);
+    }
+
+    function renderAll() {
+      updateRecapYearOptions(recapYear.value);
+      renderTable();
+      renderRecap();
+      renderMatrix();
+      renderMonthlySummary();
+      renderHistory();
+    }
+
+    async function initApp() {
+      sessionDate.value = getToday();
+      updateRecapYearOptions(sessionDate.value.slice(0, 4));
+      recapMonth.value = sessionDate.value.slice(5, 7);
+
+      const params = new URLSearchParams(window.location.search);
+      const codeFromUrl = params.get("kode");
+
+      if (!isConfigured) {
+        setActiveView("parent");
+        showNotice("Konfigurasi Supabase belum diisi. Ganti SUPABASE_ANON_KEY di dalam file index.html.", true);
+        return;
+      }
+
+      const { data } = await sb.auth.getSession();
+      if (data && data.session && data.session.user) {
+        const allowed = await verifyAdminStatus(data.session.user.id);
+        if (allowed) {
+          isAdmin = true;
+          if (codeFromUrl) {
+            parentCodeInput.value = codeFromUrl.toUpperCase();
+            setActiveView("parent");
+            await loadParentRecap(codeFromUrl);
+          } else {
+            setActiveView("admin");
+            await fetchAdminData();
+          }
+          return;
+        }
+        await sb.auth.signOut();
+      }
+
+      setActiveView("parent");
+      if (codeFromUrl) {
+        parentCodeInput.value = codeFromUrl.toUpperCase();
+        await loadParentRecap(codeFromUrl);
+      }
+    }
+
+    noticeClose.addEventListener("click", hideNotice);
+    btnOpenParent.addEventListener("click", () => setActiveView("parent"));
+    btnOpenAdmin.addEventListener("click", async () => {
+      setActiveView("admin");
+      if (players.length === 0) {
+        await fetchAdminData();
+      }
+    });
+    btnOpenLogin.addEventListener("click", () => {
+      hideNotice();
+      setActiveView("login");
+      loginEmail.focus();
+    });
+    btnLogout.addEventListener("click", handleLogout);
+    loginBackBtn.addEventListener("click", () => setActiveView("parent"));
+    loginSubmitBtn.addEventListener("click", handleLogin);
+    loginPassword.addEventListener("keydown", e => {
+      if (e.key === "Enter") handleLogin();
+    });
+
+    parentLookupBtn.addEventListener("click", () => loadParentRecap(parentCodeInput.value));
+    parentCodeInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") loadParentRecap(parentCodeInput.value);
+    });
+    parentClearBtn.addEventListener("click", () => {
+      parentCodeInput.value = "";
+      parentResultCard.classList.add("hidden");
+      hideNotice();
+    });
+
+    refreshDataBtn.addEventListener("click", fetchAdminData);
+    sessionDate.addEventListener("change", renderAll);
+    groupFilter.addEventListener("change", renderAll);
+    recapYear.addEventListener("change", () => {
+      recapMonth.disabled = recapYear.value === "ALL";
+      if (recapYear.value === "ALL") {
+        recapMonth.value = "ALL";
+      }
+      renderRecap();
+      renderMatrix();
+    });
+    recapMonth.addEventListener("change", () => {
+      renderRecap();
+      renderMatrix();
+    });
+    addPlayerBtn.addEventListener("click", addPlayer);
+    playerNameInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") addPlayer();
+    });
+    exportCsvBtn.addEventListener("click", exportCSV);
+    exportRecapBtn.addEventListener("click", exportRecapCSV);
+    exportMatrixBtn.addEventListener("click", exportMatrixCSV);
+    window.addEventListener("pageshow", () => {
+      if (isAdmin) renderAll();
+    });
+
+    initApp();
+  </script>
+</body>
+</html>
